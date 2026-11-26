@@ -1,4 +1,5 @@
 import { fail } from '@sveltejs/kit';
+import { parseReasoningEffort } from '#lib/reasoning.ts';
 import { sql } from 'drizzle-orm';
 import { APIError } from 'better-auth/api';
 import type { Actions, PageServerLoad } from './$types';
@@ -110,6 +111,7 @@ export const actions: Actions = {
 			enabled,
 			baseUrl,
 			model,
+			reasoningEffort: parseReasoningEffort(f.get('reasoningEffort')),
 			// Empty field keeps the stored key; the checkbox removes it.
 			apiKey: f.get('clearKey') === 'on' ? '' : apiKey || current.apiKey,
 			dailyPerUser: int(f.get('dailyPerUser'), current.dailyPerUser),

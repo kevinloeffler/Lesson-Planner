@@ -4,6 +4,7 @@ import type { Actions, PageServerLoad } from './$types';
 import { auth } from '#lib/server/auth.ts';
 import { publicUser, requireUser } from '#lib/server/session.ts';
 import { getAiSettings, saveAiSettings } from '#lib/server/lessons.ts';
+import { parseReasoningEffort } from '#lib/reasoning.ts';
 import { globalAiUsable, resolveAi } from '#lib/server/ai.ts';
 
 const str = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v.trim() : '');
@@ -91,7 +92,7 @@ export const actions: Actions = {
 			return fail(400, { section: 'ai', message: 'Gib eine gültige URL an, z. B. https://api.openai.com/v1' });
 		}
 		if (!model) return fail(400, { section: 'ai', message: 'Gib den Namen des Modells an.' });
-		saveAiSettings(user.id, { baseUrl, model, apiKey: clear ? null : apiKey });
+		saveAiSettings(user.id, { baseUrl, model, reasoningEffort: parseReasoningEffort(f.get('reasoningEffort')), apiKey: clear ? null : apiKey });
 		return { section: 'ai', saved: 'Gespeichert.' };
 	}
 };

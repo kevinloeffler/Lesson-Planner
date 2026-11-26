@@ -26,7 +26,9 @@ export const aiSettings = sqliteTable('ai_settings', {
 		.references(() => user.id, { onDelete: 'cascade' }),
 	baseUrl: text('base_url').notNull().default('https://api.openai.com/v1'),
 	model: text('model').notNull().default(''),
-	apiKey: text('api_key').notNull().default('')
+	apiKey: text('api_key').notNull().default(''),
+	/** Optional reasoning_effort sent to the model ('' = omit). */
+	reasoningEffort: text('reasoning_effort').notNull().default('')
 });
 
 /** Per-user access to the global (admin-provided) LLM. No row = default access. */

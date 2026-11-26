@@ -92,6 +92,10 @@ API-Keys werden nie an den Browser ausgeliefert. Welches Modell verwendet wird:
    Anfragen zählen nur fürs Minutenlimit. Admins können die Schul-KI pro Konto sperren.
 3. Sonst sind die KI-Funktionen ausgeblendet.
 
+Beide Einstellungen haben einen optionalen **Reasoning-Effort** (none … high). Ist er
+gesetzt, wird `reasoning_effort` mitgeschickt und `temperature` weggelassen, weil
+Reasoning-Modelle eine eigene Temperatur ablehnen. «Standard» schickt nichts davon mit.
+
 Jede Anfrage wird in `ai_request` protokolliert (Limits, Nutzungsanzeige;
 Einträge älter als 60 Tage werden laufend gelöscht).
 

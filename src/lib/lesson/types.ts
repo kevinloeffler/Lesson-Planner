@@ -117,5 +117,6 @@ export interface LessonSummary {
 export interface AiSettings {
 	baseUrl: string;
 	model: string;
+	reasoningEffort: string;
 	hasKey: boolean;
 }

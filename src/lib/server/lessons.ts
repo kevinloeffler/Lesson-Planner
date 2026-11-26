@@ -66,22 +66,23 @@ export function getAiSettings(userId: string): AiSettings {
 	return {
 		baseUrl: s?.baseUrl ?? 'https://api.openai.com/v1',
 		model: s?.model ?? '',
+		reasoningEffort: s?.reasoningEffort ?? '',
 		hasKey: !!s?.apiKey
 	};
 }
 
 export function saveAiSettings(
 	userId: string,
-	v: { baseUrl: string; model: string; apiKey?: string | null }
+	v: { baseUrl: string; model: string; reasoningEffort: string; apiKey?: string | null }
 ) {
 	const existing = getAiSettingsRaw(userId);
 	// An empty apiKey field means "keep the existing key"; null clears it.
 	const apiKey = v.apiKey === undefined || v.apiKey === '' ? (existing?.apiKey ?? '') : (v.apiKey ?? '');
 	db.insert(aiSettings)
-		.values({ userId, baseUrl: v.baseUrl, model: v.model, apiKey })
+		.values({ userId, baseUrl: v.baseUrl, model: v.model, reasoningEffort: v.reasoningEffort, apiKey })
 		.onConflictDoUpdate({
 			target: aiSettings.userId,
-			set: { baseUrl: v.baseUrl, model: v.model, apiKey }
+			set: { baseUrl: v.baseUrl, model: v.model, reasoningEffort: v.reasoningEffort, apiKey }
 		})
 		.run();
 }

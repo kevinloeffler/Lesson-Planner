@@ -4,6 +4,7 @@
 	import { invalidateAll } from '$app/navigation';
 	import AppHeader from '#lib/components/AppHeader.svelte';
 	import { authClient } from '#lib/auth-client.ts';
+	import { REASONING_EFFORTS } from '#lib/reasoning.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -213,6 +214,13 @@
 				<div>
 					<label class="label" for="model">Modell</label>
 					<input class="field" id="model" name="model" bind:value={model} placeholder="gpt-4.1-mini" />
+				</div>
+				<div>
+					<label class="label" for="reasoningEffort">Reasoning-Effort (optional)</label>
+					<select class="field" id="reasoningEffort" name="reasoningEffort" value={data.ai.reasoningEffort}>
+						{#each REASONING_EFFORTS as e (e.value)}<option value={e.value}>{e.label}</option>{/each}
+					</select>
+					<p class="mt-1 text-xs text-ink-soft">Nur für Reasoning-Modelle (z. B. o4-mini, GPT-5). Bei anderen Modellen auf Standard lassen.</p>
 				</div>
 				<div>
 					<label class="label" for="apiKey">API-Key</label>

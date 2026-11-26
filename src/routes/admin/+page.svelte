@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { REASONING_EFFORTS } from '#lib/reasoning.ts';
 	import { untrack } from 'svelte';
 	import { enhance } from '$app/forms';
 	import AppHeader from '#lib/components/AppHeader.svelte';
@@ -146,6 +147,13 @@
 				<div>
 					<label class="label" for="g-model">Modell</label>
 					<input class="field" id="g-model" name="model" bind:value={gModel} placeholder="gpt-4.1-mini" />
+				</div>
+				<div class="sm:col-span-2">
+					<label class="label" for="g-effort">Reasoning-Effort (optional)</label>
+					<select class="field" id="g-effort" name="reasoningEffort" value={data.globalAi.reasoningEffort}>
+						{#each REASONING_EFFORTS as e (e.value)}<option value={e.value}>{e.label}</option>{/each}
+					</select>
+					<p class="mt-1 text-xs text-ink-soft">Nur für Reasoning-Modelle (z. B. o4-mini, GPT-5). Bei anderen Modellen auf Standard lassen.</p>
 				</div>
 				<div>
 					<label class="label" for="g-key">API-Key</label>

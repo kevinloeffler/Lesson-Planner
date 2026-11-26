@@ -14,6 +14,8 @@ export interface GlobalAiConfig {
 	baseUrl: string;
 	model: string;
 	apiKey: string;
+	/** Optional reasoning_effort ('' = omit). */
+	reasoningEffort: string;
 	/** Requests per person and day (0 = unlimited). */
 	dailyPerUser: number;
 	/** Requests per person and minute (0 = unlimited). */
@@ -27,6 +29,7 @@ const GLOBAL_DEFAULTS: GlobalAiConfig = {
 	baseUrl: 'https://api.openai.com/v1',
 	model: '',
 	apiKey: '',
+	reasoningEffort: '',
 	dailyPerUser: 30,
 	perMinute: 6,
 	dailyTotal: 500
@@ -145,6 +148,7 @@ export interface Endpoint {
 	baseUrl: string;
 	model: string;
 	apiKey: string;
+	reasoningEffort?: string;
 }
 
 export type AiStatus =
@@ -161,7 +165,7 @@ export type AiStatus =
 export function resolveAi(userId: string): AiStatus {
 	const own = db.select().from(aiSettings).where(eq(aiSettings.userId, userId)).get();
 	if (own?.apiKey && own.model) {
-		return { kind: 'own', endpoint: { baseUrl: own.baseUrl, model: own.model, apiKey: own.apiKey } };
+		return { kind: 'own', endpoint: { baseUrl: own.baseUrl, model: own.model, apiKey: own.apiKey, reasoningEffort: own.reasoningEffort } };
 	}
 	const g = getGlobalAi();
 	if (!globalAiUsable(g)) return { kind: 'none', reason: 'not-configured' };
@@ -169,7 +173,7 @@ export function resolveAi(userId: string): AiStatus {
 	if (access.blocked) return { kind: 'none', reason: 'blocked' };
 	return {
 		kind: 'global',
-		endpoint: { baseUrl: g.baseUrl, model: g.model, apiKey: g.apiKey },
+		endpoint: { baseUrl: g.baseUrl, model: g.model, apiKey: g.apiKey, reasoningEffort: g.reasoningEffort },
 		usedToday: countGlobal(startOfDayZurich(), userId),
 		dailyLimit: access.dailyLimit ?? g.dailyPerUser,
 		perMinute: g.perMinute
@@ -221,7 +225,12 @@ export async function chat(
 		res = await (opts.fetch ?? fetch)(url, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json', authorization: `Bearer ${ep.apiKey}` },
-			body: JSON.stringify({ model: ep.model, temperature: opts.temperature ?? 0.8, messages }),
+			body: JSON.stringify(
+				ep.reasoningEffort
+					? // Reasoning models (o-series, GPT-5) reject a custom temperature.
+						{ model: ep.model, reasoning_effort: ep.reasoningEffort, messages }
+					: { model: ep.model, temperature: opts.temperature ?? 0.8, messages }
+			),
 			signal: AbortSignal.timeout(opts.timeoutMs ?? 60_000)
 		});
 	} catch (e) {
