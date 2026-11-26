@@ -49,7 +49,7 @@
 						<a href="/lektion/{l.id}" class="block p-5 pb-4">
 							<h2 class="hand text-2xl leading-tight font-bold">{l.title || 'Ohne Thema'}</h2>
 							<p class="mt-1 min-h-6 text-sm text-ink-soft">
-								{[l.subject, l.level].filter(Boolean).join(', ')}
+								{l.level}
 							</p>
 							<div class="mt-4 flex items-center gap-1.5" aria-label="Schritt {l.currentStep} von 6">
 								{#each STEPS as s (s.n)}

@@ -35,7 +35,7 @@ function context(b: Body) {
 	return [
 		`Thema: ${b.topic || '(noch kein Thema)'}`,
 		b.subject && `Fach: ${b.subject}`,
-		b.level && `Stufe/Klasse: ${b.level}`,
+		b.level && `Klasse/Gruppe: ${b.level}`,
 		b.durationMin && `Dauer: ${b.durationMin} Minuten`
 	]
 		.filter(Boolean)

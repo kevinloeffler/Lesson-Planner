@@ -74,7 +74,7 @@ export function toMarkdown(d: LessonData): string {
 	const head = [
 		`# Unterrichtsplanung: ${t.title || 'Ohne Thema'}`,
 		'',
-		[t.subject && `**Fach:** ${t.subject}`, t.level && `**Stufe:** ${t.level}`, t.date && `**Datum:** ${t.date}`, `**Dauer:** ${t.durationMin} Min.`]
+		[t.level && `**Klasse/Gruppe:** ${t.level}`, t.date && `**Datum:** ${t.date}`, getStartTime(d) && `**Beginn:** ${getStartTime(d)}`, `**Dauer:** ${t.durationMin} Min.`]
 			.filter(Boolean)
 			.join('  \n'),
 		'',

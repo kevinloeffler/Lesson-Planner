@@ -102,12 +102,8 @@
 				<dd><input class="sheet-input hand text-xl font-bold" bind:value={store.data.topic.title} placeholder="Thema" aria-label="Thema" /></dd>
 			</div>
 			<div>
-				<dt>Fach</dt>
-				<dd><input class="sheet-input" bind:value={store.data.topic.subject} placeholder="z. B. NMG" aria-label="Fach" /></dd>
-			</div>
-			<div>
-				<dt>Stufe / Klasse</dt>
-				<dd><input class="sheet-input" bind:value={store.data.topic.level} placeholder="z. B. 5. Klasse" aria-label="Stufe oder Klasse" /></dd>
+				<dt>Klasse / Gruppe</dt>
+				<dd><input class="sheet-input" bind:value={store.data.topic.level} placeholder="z. B. 5a, Halbklasse" aria-label="Klasse oder Gruppe" /></dd>
 			</div>
 			<div>
 				<dt>Datum <span class="font-normal">/ Beginn (optional)</span></dt>
@@ -134,7 +130,7 @@
 					{/if}
 				</dd>
 			</div>
-			<div class="sm:col-span-2">
+			<div class="sm:col-span-2 lg:col-span-3">
 				<dt>Grobziel</dt>
 				<dd>
 					<textarea

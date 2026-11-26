@@ -8,6 +8,8 @@ import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { getRequestEvent } from '$app/server';
 import { db } from '#lib/server/db/index.ts';
 import { canSignUp, userCount } from '#lib/server/settings.ts';
+import { createLesson } from '#lib/server/lessons.ts';
+import { demoLesson } from '#lib/lesson/demo.ts';
 
 export const auth = betterAuth({
 	baseURL: ORIGIN,
@@ -27,7 +29,15 @@ export const auth = betterAuth({
 		user: {
 			create: {
 				// The first account ever created becomes admin.
-				before: async (data) => (userCount() === 0 ? { data: { ...data, role: 'admin' } } : { data })
+				before: async (data) => (userCount() === 0 ? { data: { ...data, role: 'admin' } } : { data }),
+				// Every new account starts with a worked example lesson.
+				after: async (user) => {
+					try {
+						createLesson(user.id, demoLesson());
+					} catch (e) {
+						console.error('Could not create demo lesson', e);
+					}
+				}
 			}
 		}
 	},

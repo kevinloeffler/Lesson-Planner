@@ -15,6 +15,7 @@
 
 	--color-paper: #fbfcfd;
 	--color-grid: #dde7ef;
+	--color-grid-paper: #e8eff5;
 	--color-margin: #e8a3a0;
 	--color-ink: #1d2a35;
 	--color-ink-soft: #4f5f6d;
@@ -63,8 +64,8 @@
 .paper {
 	background-color: var(--color-paper);
 	background-image:
-		linear-gradient(var(--color-grid) 1px, transparent 1px),
-		linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+		linear-gradient(var(--color-grid-paper) 1px, transparent 1px),
+		linear-gradient(90deg, var(--color-grid-paper) 1px, transparent 1px);
 	background-size: var(--grid) var(--grid);
 }
 
