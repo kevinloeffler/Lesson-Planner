@@ -277,6 +277,22 @@
 	const ticks = $derived(Array.from({ length: Math.floor(span / tickStep) + 1 }, (_, i) => i * tickStep));
 	const tickLabel = (m: number) => clock(startTime, m) ?? `${m}'`;
 
+	// ── Sticky timeline ────────────────────────────────────────────
+	// Once scrolled past, the timeline sticks below the step bar as a compact strip,
+	// so tray chips can be dropped on it however much is in between.
+	const STICK_TOP = 145; // AppHeader 57px + Stepper 88px
+	let sentinel: HTMLDivElement | undefined = $state();
+	let stuck = $state(false);
+	$effect(() => {
+		if (!sentinel) return;
+		const io = new IntersectionObserver(
+			([e]) => (stuck = !e.isIntersecting && e.boundingClientRect.top < STICK_TOP),
+			{ rootMargin: `-${STICK_TOP}px 0px 0px 0px` }
+		);
+		io.observe(sentinel);
+		return () => io.disconnect();
+	});
+
 	const selectedStart = $derived(selectedId ? (committedStarts.get(selectedId) ?? 0) : 0);
 	const free = $derived(duration - total);
 </script>
@@ -322,7 +338,8 @@
 	</div>
 
 	<!-- The timeline -->
-	<div class="relative mt-10 select-none">
+	<div bind:this={sentinel} class="mt-2 h-px" aria-hidden="true"></div>
+	<div class="stick select-none" class:stuck style:top="{STICK_TOP}px">
 		<div class="track" bind:this={trackEl} bind:clientWidth={trackW} style:--ppm={ppm}>
 			<!-- spine with start/end dots -->
 			<div class="spine" style:width="{span * ppm}px"></div>
@@ -405,7 +422,7 @@
 		</div>
 	</div>
 
-	<p class="no-print mt-16 text-xs text-ink-faint">
+	<p class="no-print mt-2 text-xs text-ink-faint">
 		Block ziehen zum Verschieben, rechten Rand ziehen für die Dauer, antippen zum Bearbeiten.
 		Tastatur: Pfeiltasten wählen, Alt + Pfeil verschiebt, + / − ändert die Dauer, Entf löscht.
 	</p>
@@ -455,10 +472,77 @@
 {/if}
 
 <style>
+	/* Full: 30 + 96 + 52 = 178px. Stuck: 28 + 56 + 8 = 92px, margin keeps the flow height. */
+	.stick {
+		position: sticky;
+		z-index: 20;
+		margin: 0 -1rem;
+		padding: 30px 1rem 52px;
+		transition:
+			padding 0.2s ease,
+			margin 0.2s ease,
+			background-color 0.2s ease,
+			box-shadow 0.2s ease;
+	}
+	@media (min-width: 640px) {
+		.stick {
+			margin: 0 -2rem;
+			padding-left: 2rem;
+			padding-right: 2rem;
+		}
+	}
+	.stick.stuck {
+		padding-top: 28px;
+		padding-bottom: 8px;
+		margin-bottom: 86px;
+		background: rgb(255 255 255 / 0.94);
+		backdrop-filter: blur(6px);
+		box-shadow: 0 1px 0 var(--color-line), 0 10px 18px -14px rgb(0 0 0 / 0.35);
+	}
+	@media print {
+		.stick,
+		.stick.stuck {
+			position: static;
+			margin-bottom: 0;
+			padding-bottom: 52px;
+			background: none;
+			box-shadow: none;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.stick,
+		.track {
+			transition: none;
+		}
+	}
 	.track {
 		position: relative;
 		height: 96px;
 		margin: 0 40px 0 8px;
+		transition: height 0.2s ease;
+	}
+	.stuck .track {
+		height: 56px;
+	}
+	.stuck .marker,
+	.stuck .over span {
+		display: none;
+	}
+	.stuck .block {
+		top: 4px;
+		bottom: 4px;
+		padding-top: 3px;
+		padding-bottom: 3px;
+	}
+	.stuck .title {
+		font-size: 1rem;
+		-webkit-line-clamp: 1;
+		line-clamp: 1;
+	}
+	.stuck .free {
+		top: 6px;
+		bottom: 6px;
+		font-size: 0.9rem;
 	}
 	.spine {
 		position: absolute;
