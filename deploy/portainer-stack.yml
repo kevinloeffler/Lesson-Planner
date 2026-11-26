@@ -1,0 +1,30 @@
+# Portainer stack for https://planner.a.kevinloeffler.ch
+# Stack environment: BETTER_AUTH_SECRET (e.g. `openssl rand -base64 32`)
+services:
+  planner:
+    image: ghcr.io/kevinloeffler/lesson-planner:latest
+    container_name: planner
+    restart: unless-stopped
+    environment:
+      - ORIGIN=https://planner.a.kevinloeffler.ch
+      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET in the stack environment}
+    volumes:
+      - planner-data:/data
+    networks:
+      - portainer_traefik
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=portainer_traefik"
+
+      - "traefik.http.routers.planner.rule=Host(`planner.a.kevinloeffler.ch`)"
+      - "traefik.http.routers.planner.entrypoints=websecure"
+      - "traefik.http.routers.planner.tls.certresolver=leresolver"
+      - "traefik.http.routers.planner.service=planner"
+      - "traefik.http.services.planner.loadbalancer.server.port=3000"
+
+volumes:
+  planner-data:
+
+networks:
+  portainer_traefik:
+    external: true

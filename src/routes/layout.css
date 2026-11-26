@@ -1,0 +1,182 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+@import '@fontsource/kalam/400.css';
+@import '@fontsource/kalam/700.css';
+
+/*
+ * Design tokens. The app is a teacher's squared paper ("Häuschenpapier"):
+ * pale blue grid, red margin line, felt-pen step colours from the
+ * 6-Schritte infographic. Handwriting (Kalam) is reserved for things the
+ * teacher "writes": post-its, timeline blocks, headings of steps.
+ */
+@theme {
+	--font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+	--font-hand: 'Kalam', 'Comic Sans MS', cursive;
+
+	--color-paper: #fbfcfd;
+	--color-grid: #dde7ef;
+	--color-margin: #e8a3a0;
+	--color-ink: #1d2a35;
+	--color-ink-soft: #4f5f6d;
+	--color-ink-faint: #8a98a5;
+	--color-line: #c9d5df;
+
+	--color-s1: #2e8b6e;
+	--color-s2: #2f7fb0;
+	--color-s3: #c9951a;
+	--color-s4: #6e4fa8;
+	--color-s5: #1f8c94;
+	--color-s6: #cf4c47;
+
+	--color-s1-wash: #e6f4ec;
+	--color-s2-wash: #e5f0f9;
+	--color-s3-wash: #fbf3dc;
+	--color-s4-wash: #efeaf8;
+	--color-s5-wash: #e2f3f3;
+	--color-s6-wash: #fbe9e7;
+
+	--color-note-yellow: #fff1a8;
+	--color-note-green: #c8efc9;
+	--color-note-blue: #c7e3fb;
+	--color-note-pink: #fbcfe0;
+	--color-note-orange: #ffd8b0;
+	--color-note-violet: #ddd0f7;
+}
+
+:root {
+	--s1: var(--color-s1);
+	--s2: var(--color-s2);
+	--s3: var(--color-s3);
+	--s4: var(--color-s4);
+	--s5: var(--color-s5);
+	--s6: var(--color-s6);
+	--grid: 24px;
+	color: var(--color-ink);
+	background: var(--color-paper);
+	font-family: var(--font-sans);
+	font-size: 16px;
+	line-height: 1.5;
+	-webkit-font-smoothing: antialiased;
+}
+
+/* Squared paper. Apply to any work surface. */
+.paper {
+	background-color: var(--color-paper);
+	background-image:
+		linear-gradient(var(--color-grid) 1px, transparent 1px),
+		linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+	background-size: var(--grid) var(--grid);
+}
+
+.hand {
+	font-family: var(--font-hand);
+}
+
+/* Felt-pen underline used under step titles, like in the infographic. */
+.pen-underline {
+	background-image: linear-gradient(currentColor, currentColor);
+	background-size: 100% 3px;
+	background-position: 0 100%;
+	background-repeat: no-repeat;
+	padding-bottom: 2px;
+}
+
+:focus-visible {
+	outline: 2.5px solid var(--color-s2);
+	outline-offset: 2px;
+	border-radius: 3px;
+}
+
+/* Shared form controls */
+.field {
+	width: 100%;
+	border: 1.5px solid var(--color-line);
+	border-radius: 6px;
+	background: white;
+	padding: 0.5rem 0.7rem;
+	color: var(--color-ink);
+}
+.field:focus {
+	outline: none;
+	border-color: var(--color-s2);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-s2) 18%, transparent);
+}
+.label {
+	display: block;
+	font-size: 0.85rem;
+	font-weight: 600;
+	color: var(--color-ink-soft);
+	margin-bottom: 0.25rem;
+}
+
+.btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	border-radius: 999px;
+	padding: 0.45rem 1rem;
+	font-weight: 600;
+	font-size: 0.92rem;
+	border: 1.5px solid var(--color-ink);
+	background: white;
+	color: var(--color-ink);
+	cursor: pointer;
+	transition: transform 0.08s ease, background 0.15s ease;
+}
+.btn:hover {
+	background: #f1f5f8;
+}
+.btn:active {
+	transform: translateY(1px);
+}
+.btn-primary {
+	background: var(--color-ink);
+	color: white;
+}
+.btn-primary:hover {
+	background: #33424f;
+}
+.btn-ghost {
+	border-color: transparent;
+	background: transparent;
+}
+.btn-ghost:hover {
+	background: rgb(29 42 53 / 0.06);
+}
+.btn:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+/* Post-it look, used on the brainstorm board, in the selection step and timeline chips. */
+.postit {
+	font-family: var(--font-hand);
+	color: #2b2a24;
+	box-shadow:
+		0 1px 1px rgb(0 0 0 / 0.08),
+		0 6px 12px -6px rgb(0 0 0 / 0.28);
+}
+.postit[data-color='yellow'] { background: var(--color-note-yellow); }
+.postit[data-color='green'] { background: var(--color-note-green); }
+.postit[data-color='blue'] { background: var(--color-note-blue); }
+.postit[data-color='pink'] { background: var(--color-note-pink); }
+.postit[data-color='orange'] { background: var(--color-note-orange); }
+.postit[data-color='violet'] { background: var(--color-note-violet); }
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		transition-duration: 0.01ms !important;
+		animation-duration: 0.01ms !important;
+	}
+}
+
+@media print {
+	.no-print {
+		display: none !important;
+	}
+	.paper {
+		background: white !important;
+	}
+}
