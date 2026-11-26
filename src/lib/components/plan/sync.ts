@@ -1,6 +1,6 @@
 import { uid } from '#lib/lesson/defaults.ts';
 import type { LessonData, PlanRow } from '#lib/lesson/types.ts';
-import { getStartTime, offsets, rangeLabel } from '#lib/components/timeline/time.ts';
+import { getStartTime, offsets, rangeLabel, setStartTime } from '#lib/components/timeline/time.ts';
 
 /** Text for the role columns of a block. */
 export function roleCells(d: LessonData, blockId: string): Partial<Record<'time' | 'phase' | 'content', string>> {
@@ -88,4 +88,19 @@ export function toMarkdown(d: LessonData): string {
 		...d.plan.rows.map((r) => `| ${cols.map((c) => esc(r.cells[c.id] ?? '')).join(' | ')} |`)
 	];
 	return [...head, ...table].join('\n');
+}
+
+/**
+ * Change the lesson start time and refresh the time cells that still show the
+ * generated text. Cells the user edited by hand are left alone.
+ */
+export function changeStartTime(d: LessonData, value: string) {
+	const timeCols = d.plan.columns.filter((c) => c.role === 'time');
+	const before = new Map(d.plan.rows.filter((r) => r.blockId).map((r) => [r.id, roleCells(d, r.blockId!).time ?? '']));
+	setStartTime(d, value);
+	for (const r of d.plan.rows) {
+		if (!r.blockId || !before.has(r.id)) continue;
+		const next = roleCells(d, r.blockId).time ?? '';
+		for (const c of timeCols) if ((r.cells[c.id] ?? '') === before.get(r.id)) r.cells[c.id] = next;
+	}
 }

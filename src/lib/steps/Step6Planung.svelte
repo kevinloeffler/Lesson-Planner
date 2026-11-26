@@ -4,7 +4,7 @@
 	import { DEFAULT_COLUMNS } from '#lib/lesson/defaults.ts';
 	import PlanTable from '#lib/components/plan/PlanTable.svelte';
 	import ReviewPanel from '#lib/components/plan/ReviewPanel.svelte';
-	import { isOutOfSync, syncFromTimeline, toMarkdown } from '#lib/components/plan/sync.ts';
+	import { changeStartTime, isOutOfSync, syncFromTimeline, toMarkdown } from '#lib/components/plan/sync.ts';
 	import { getStartTime, clock } from '#lib/components/timeline/time.ts';
 
 	const store = getLesson();
@@ -110,10 +110,17 @@
 				<dd><input class="sheet-input" bind:value={store.data.topic.level} placeholder="z. B. 5. Klasse" aria-label="Stufe oder Klasse" /></dd>
 			</div>
 			<div>
-				<dt>Datum</dt>
-				<dd>
-					<input class="sheet-input no-print" type="date" bind:value={store.data.topic.date} aria-label="Datum" />
-					<span class="print-only">{fmtDate(t.date)}</span>
+				<dt>Datum <span class="font-normal">/ Beginn (optional)</span></dt>
+				<dd class="flex gap-2">
+					<input class="sheet-input no-print min-w-0 flex-[3]" type="date" bind:value={store.data.topic.date} aria-label="Datum" />
+					<input
+						class="sheet-input no-print min-w-0 flex-[2]"
+						type="time"
+						value={startTime}
+						oninput={(e) => changeStartTime(store.data, e.currentTarget.value)}
+						aria-label="Beginn der Lektion (optional)"
+					/>
+					<span class="print-only">{fmtDate(t.date)}{#if clock(startTime, 0)}{t.date ? ', ' : ''}{clock(startTime, 0)} Uhr{/if}</span>
 				</dd>
 			</div>
 			<div>
