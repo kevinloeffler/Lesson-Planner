@@ -20,6 +20,7 @@
 	</div>
 	{#if user}
 		<nav class="flex items-center gap-1 text-sm">
+			<a href="/" class="btn btn-ghost px-3 py-1">Lektionen</a>
 			<a href="/methode" class="btn btn-ghost px-3 py-1">Methode</a>
 			{#if user.isAdmin}
 				<a href="/admin" class="btn btn-ghost px-3 py-1">Benutzer</a>
